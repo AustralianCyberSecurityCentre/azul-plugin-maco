@@ -515,6 +515,147 @@ def map_maco_config(mapped: MappedData, cd1: ClearDict, is_child: bool):
                 mapped.features[f"registry_{usage}"].append(cd2.get("key", None))
             mapped.features["registry"].append(FV(cd2.get("key", None), label=usage))
 
+    # ipc
+    for item in cd1.get("ipc", []):
+        with ClearDict(item) as cd2:
+            # get usage if it exists
+            usage = cd2.get("usage", None)
+
+            for f in cd2.get("file", []):
+                mapped.features["ipc_file"].append(FV(f, label=usage))
+
+            for s in cd2.get("socket", []):
+                mapped.features["ipc_socket"].append(FV(s, label=usage))
+
+            for ud in cd2.get("unix_domain_socket", []):
+                mapped.features["ipc_unix_domain_socket"].append(FV(ud, label=usage))
+
+            for mq in cd2.get("message_queue", []):
+                mapped.features["ipc_message_queue"].append(FV(mq, label=usage))
+
+            for ap in cd2.get("anonymous_pipe", []):
+                mapped.features["ipc_anonymous_pipe"].append(FV(ap, label=usage))
+                # also add to generic pipe feature
+                mapped.features["pipe"].append(FV(ap, label=usage))
+
+            for np in cd2.get("named_pipe", []):
+                mapped.features["ipc_named_pipe"].append(FV(np, label=usage))
+                # also add to generic pipe feature
+                mapped.features["pipe"].append(FV(np, label=usage))
+
+            for pn in cd2.get("process_names", []):
+                mapped.features["ipc_process_list"].append(FV(pn, label=usage))
+
+            if sm := cd2.get("shared_memory", None):
+                mapped.features["ipc_shared_memory"].append(FV(sm.hex(), label=usage))
+
+            # bytes or list
+            if mmf := cd2.get("memory_mapped_file", None):
+                if isinstance(mmf, list):
+                    for item in mmf:
+                        mapped.features["ipc_memory_mapped_file"].append(FV(item, label=usage))
+                elif isinstance(mmf, bytes):
+                    mapped.features["ipc_memory_mapped_file"].append(FV(mmf.hex(), label=usage))
+
+    # online service
+    for item in cd1.get("online_services", []):
+        with ClearDict(item) as cd2:
+            service_name = cd2.get("service_name", None)
+            usage = cd2.get("usage", None)
+
+            mapped.features["online_service_name"].append(FV(service_name, label=usage))
+
+            # use existing features for "password" and similarly add others here as non-prefixed
+            for field in ["username", "password", "api_key", "token", "secret"]:
+                if thing := cd2.get(field, None):
+                    mapped.features[field].append(FV(thing, label=service_name))
+
+            # feature "x" -> online_service_x
+            for field in ["container", "identifier", "region", "fragment"]:
+                if thing := cd2.get(field, None):
+                    mapped.features[f"online_service_{field}"].append(FV(thing, label=service_name))
+
+            # url
+            if uri := cd2.get("url", None):
+                # default to https if no protocol specified
+                if not uri.startswith("http://") and not uri.startswith("https://"):
+                    uri = "https://" + uri
+                _add_multiple_features(mapped.features, _map_http(uri, "", "", {}, 0, "", usage or "other"))
+
+            # domain
+            if domain := cd2.get("domain", None):
+                # default to https if no protocol specified
+                if not domain.startswith("http://") and not domain.startswith("https://"):
+                    domain = "https://" + domain
+                _add_multiple_features(mapped.features, _map_http(domain, "", "", {}, 0, "", usage or "other"))
+
+    # scheduled tasks
+    for item in cd1.get("scheduled_tasks", []):
+        with ClearDict(item) as cd2:
+            raw_command = cd2.get("raw_command", None)
+            usage = cd2.get("usage", None)
+            mapped.features["scheduled_task_raw_command"].append(FV(raw_command, label=usage))
+
+            if un := cd2.get("user_account", []):
+                mapped.features["username"].append(FV(un, label=usage))
+
+            if pw := cd2.get("user_password", []):
+                mapped.features["password"].append(FV(pw, label=usage))
+
+            if ud := cd2.get("user_domain", []):
+                mapped.features["domain"].append(FV(ud, label=usage))
+
+            # just add string fields
+            for field in [
+                "task_type",
+                "schedule_type",
+                "task_name",
+                "task_run",
+                "remote_computer",
+                "run_as",
+                "run_as_domain",
+                "run_as_user",
+                "run_as_password",
+                "modifier",
+                "day",
+                "month",
+                "idle_time",
+                "start_time",
+                "interval",
+                "end_time",
+                "duration",
+                "start_date",
+                "end_date",
+                "channel_name",
+                "xml",
+                "run_level",
+                "delay_time",
+                "hresult",
+                "output_format",
+            ]:
+                if thing := cd2.get(field, None):
+                    if field.startswith("task_"):
+                        # remove extra task_
+                        field = field[5:]
+                    mapped.features[f"scheduled_task_{field}"].append(FV(thing, label=usage))
+
+            # if boolean options exist, set the corresponding true/false option
+            for option in [
+                "kill",
+                "interactive",
+                "no_password",
+                "auto_delete",
+                "v1",
+                "force",
+                "no_header",
+                "add_advanced_properties",
+            ]:
+                if thing := cd2.get(option, None):
+                    if thing:
+                        mapped.features["scheduled_task_option_true"].append(FV(option, label=usage))
+                    else:
+                        mapped.features["scheduled_task_option_false"].append(FV(option, label=usage))
+
     # other
     mapped.other = cd1.get("other", {})
     if language := mapped.other.get("language"):
