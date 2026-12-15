@@ -305,6 +305,76 @@ class AzulPluginMaco(BinaryPlugin):
         Feature("config_file_extensions", desc="File extensions targeted by the binary", type=FeatureType.String),
         Feature("payload_parent_filename", desc="Name of file which spawned the payload.", type=FeatureType.Filepath),
         Feature("config_layout", desc="Configuration layout format string", type=FeatureType.String),
+        # online service
+        Feature("online_service_name", desc="Name of an online service", type=FeatureType.String),
+        Feature(
+            "online_service_container",
+            desc="Container, bucket or storage account that holds a resource",
+            type=FeatureType.String,
+        ),
+        Feature("online_service_identifier", desc="An identifier for a resource", type=FeatureType.String),
+        Feature("token", desc="A token used to access a resource", type=FeatureType.String),
+        Feature("api_key", desc="An api key used to access a resource", type=FeatureType.String),
+        Feature("secret", desc="A secret used to access to a resource", type=FeatureType.String),
+        Feature("username", desc="A username for a system", type=FeatureType.String),
+        Feature("online_service_region", desc="The region associated with a resource", type=FeatureType.String),
+        Feature("online_service_fragment", desc="Any partial url fragments", type=FeatureType.String),
+        # ipc
+        Feature("ipc_anonymous_pipe", desc="Anonymous pipe used for IPC", type=FeatureType.String),
+        Feature("ipc_named_pipe", desc="Named pipe used for IPC", type=FeatureType.String),
+        Feature("ipc_file", desc="File used for IPC", type=FeatureType.String),
+        Feature("ipc_memory_mapped_file", desc="Memory mapped file used for IPC", type=FeatureType.String),
+        Feature("ipc_shared_memory", desc="Shared memory used for IPC", type=FeatureType.String),
+        Feature("ipc_message_queue", desc="Message queue used for IPC", type=FeatureType.String),
+        Feature("ipc_process_list", desc="Processes communicating via IPC", type=FeatureType.String),
+        Feature("ipc_socket", desc="Socket used for IPC", type=FeatureType.String),
+        Feature("ipc_unix_domain_socket", desc="Unix domain socket used for IPC", type=FeatureType.String),
+        # scheduled task
+        Feature("scheduled_task_raw_command", desc="Raw command used for the scheduled task", type=FeatureType.String),
+        Feature("scheduled_task_type", desc="Operation type of the scheduled task command", type=FeatureType.String),
+        Feature("scheduled_task_schedule_type", desc="Type of the scheduled task", type=FeatureType.String),
+        Feature("scheduled_task_name", desc="Name of the scheduled task", type=FeatureType.String),
+        Feature("scheduled_task_run", desc="Program or command that the task runs", type=FeatureType.String),
+        Feature("scheduled_task_remote_computer", desc="Name or IP of a remote computer", type=FeatureType.String),
+        Feature("domain", desc="Domain to which a user belongs", type=FeatureType.String),
+        Feature("scheduled_task_run_as", desc="Account to run the task as", type=FeatureType.String),
+        Feature(
+            "scheduled_task_run_as_domain", desc="Domain of the account to run the task as", type=FeatureType.String
+        ),
+        Feature("scheduled_task_run_as_user", desc="User to run the task as", type=FeatureType.String),
+        Feature(
+            "scheduled_task_run_as_password",
+            desc="Password of the account to run the task as",
+            type=FeatureType.String,
+        ),
+        Feature("scheduled_task_modifier", desc="Modifier for the schedule type", type=FeatureType.String),
+        Feature(
+            "scheduled_task_day", desc="How often the task runs within its schedule type", type=FeatureType.String
+        ),
+        Feature("scheduled_task_month", desc="Month(s) of the year when the task should run", type=FeatureType.String),
+        Feature("scheduled_task_idle_time", desc="Idle time before running the task", type=FeatureType.String),
+        Feature("scheduled_task_start_time", desc="Start time to run the task", type=FeatureType.String),
+        Feature("scheduled_task_interval", desc="Repetition interval of the task", type=FeatureType.String),
+        Feature("scheduled_task_end_time", desc="End time for the task", type=FeatureType.String),
+        Feature("scheduled_task_duration", desc="Duration for the task", type=FeatureType.String),
+        Feature("scheduled_task_start_date", desc="Start date for the task", type=FeatureType.String),
+        Feature("scheduled_task_end_date", desc="End date for the task", type=FeatureType.String),
+        Feature("scheduled_task_channel_name", desc="Event log channel name", type=FeatureType.String),
+        Feature("scheduled_task_xml", desc="XML file that contains the task specification", type=FeatureType.String),
+        Feature("scheduled_task_run_level", desc="Run level for the task", type=FeatureType.String),
+        Feature(
+            "scheduled_task_delay_time",
+            desc="Wait time to delay the task once it is triggered",
+            type=FeatureType.String,
+        ),
+        Feature("scheduled_task_hresult", desc="Process exit code", type=FeatureType.String),
+        Feature("scheduled_task_output_format", desc="Output format for query results", type=FeatureType.String),
+        Feature(
+            "scheduled_task_option_true", desc="Options set as true for the scheduled task", type=FeatureType.String
+        ),
+        Feature(
+            "scheduled_task_option_false", desc="Options set as false for the scheduled task", type=FeatureType.String
+        ),
     ]
 
     # This is defined here to configure the MRO; this gets dynamically updated each invocation even if
